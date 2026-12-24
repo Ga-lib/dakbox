@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/app-link";
 import { createForm } from "@/app/actions/workspace";
 import { ActionForm, Field, Submit } from "@/components/forms";
 import { Badge, PageHead, When } from "@/components/ui";

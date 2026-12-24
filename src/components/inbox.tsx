@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./app-link";
 import { startTransition, useEffect, useState } from "react";
 import { updateMessages } from "@/app/actions/workspace";
 import { Submit } from "./forms";

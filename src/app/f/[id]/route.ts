@@ -3,6 +3,7 @@ import { appUrl } from "@/lib/env";
 import { findForm, IntakeError, parseMessage, saveMessage } from "@/lib/intake";
 import { clientIp, hit } from "@/lib/limits";
 import { PLANS } from "@/lib/plans";
+import { notifyWorkspace } from "@/lib/push";
 import { deliverWebhook } from "@/lib/webhooks";
 
 const CORS = {
@@ -38,9 +39,13 @@ export async function POST(request: Request, { params }: RouteContext<"/f/[id]">
     if (found.form.allowedOrigin && origin !== found.form.allowedOrigin) {
       throw new IntakeError(403, "origin_not_allowed", "This form does not accept messages from this website.");
     }
-    const saved = await saveMessage(found, await parseMessage(request), origin);
+    const message = await parseMessage(request);
+    const saved = await saveMessage(found, message, origin);
     if (saved.status === "new" && !saved.held && found.form.webhookUrl && PLANS[found.plan].webhooks && !found.isDemo) {
       after(() => deliverWebhook(saved.id));
+    }
+    if (saved.status === "new" && !saved.held) {
+      after(() => notifyWorkspace(found.form, saved.id, message.data));
     }
     // A sender learns nothing about spam filing or limits: both look like success.
     if (wantsJson) return Response.json({ ok: true, id: saved.id }, { status: 201, headers: CORS });

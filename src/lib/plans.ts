@@ -7,6 +7,7 @@ export type Plan = {
   priceCents: number;
   blurb: string;
   messages: number; // per calendar month
+  storageMb: number; // message text per calendar month
   forms: number;
   seats: number;
   retentionDays: number | null; // null keeps messages until they are deleted
@@ -17,15 +18,15 @@ export type Plan = {
 export const PLANS: Record<PlanId, Plan> = {
   free: {
     id: "free", name: "Free", priceCents: 0, blurb: "For a portfolio or a first site.",
-    messages: 50, forms: 2, seats: 1, retentionDays: 30, apiPerMinute: 30, webhooks: false,
+    messages: 50, storageMb: 1, forms: 2, seats: 1, retentionDays: 30, apiPerMinute: 30, webhooks: false,
   },
   pro: {
     id: "pro", name: "Pro", priceCents: 900, blurb: "For a shop or a few client sites.",
-    messages: 2_000, forms: 20, seats: 5, retentionDays: 365, apiPerMinute: 120, webhooks: true,
+    messages: 2_000, storageMb: 10, forms: 20, seats: 5, retentionDays: 365, apiPerMinute: 120, webhooks: true,
   },
   business: {
     id: "business", name: "Business", priceCents: 2900, blurb: "For an agency with many sites.",
-    messages: 20_000, forms: 200, seats: 25, retentionDays: null, apiPerMinute: 600, webhooks: true,
+    messages: 20_000, storageMb: 40, forms: 200, seats: 25, retentionDays: null, apiPerMinute: 600, webhooks: true,
   },
 };
 

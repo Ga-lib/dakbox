@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/app-link";
 import { createKey, deleteKey } from "@/app/actions/workspace";
 import { ActionForm, Field, Submit } from "@/components/forms";
 import { Empty, PageHead, When } from "@/components/ui";

@@ -1,12 +1,20 @@
-import Link from "next/link";
+import Link from "@/components/app-link";
+import { PushCard } from "@/components/push-card";
 import { BarChart } from "@/components/bar-chart";
-import { Empty, Meter, Notice, PageHead, When } from "@/components/ui";
+import { Meter, Notice, PageHead, When } from "@/components/ui";
 import { nextReset, PLANS } from "@/lib/plans";
+import { pushPublicKey } from "@/lib/push";
 import { requireWorkspace } from "@/lib/session";
 import { workspaceStats } from "@/lib/stats";
 import { getUsage } from "@/lib/workspaces";
 
 export const metadata = { title: "Overview" };
+
+const START = [
+  ["Create a form here", "Give it a name, for example Contact page. Dakbox makes a link for it."],
+  ["Put the link in your website", "Copy the ready-made form, or add the link to a form you already have."],
+  ["Read what people send", "Each message lands in your inbox, and your phone can tell you about it."],
+];
 
 export default async function Overview() {
   const { user, workspace } = await requireWorkspace();
@@ -18,10 +26,19 @@ export default async function Overview() {
     return (
       <>
         <PageHead title={workspace.name} />
-        <Empty title="Make your first form">
-          <p>You get a link to put in your website. Messages then show up here.</p>
-          <Link className="btn btn-main mt-5" href="/app/forms">Create a form</Link>
-        </Empty>
+        <section className="card max-w-2xl p-6" aria-labelledby="start">
+          <h2 id="start" className="text-xl">Get your first message in three steps</h2>
+          <ol className="mt-5 grid gap-5">
+            {START.map(([title, text], i) => (
+              <li key={title} className="grid grid-cols-[2rem_1fr] gap-2">
+                <span className="num text-xl leading-snug font-bold text-post">{i + 1}</span>
+                <div><h3 className="text-lg">{title}</h3><p className="mt-0.5 text-soft">{text}</p></div>
+              </li>
+            ))}
+          </ol>
+          <Link className="btn btn-main mt-6" href="/app/forms">Create a form</Link>
+          <p className="mt-4 text-soft">No website yet? You can still send yourself a test and see how it works.</p>
+        </section>
       </>
     );
   }
@@ -51,6 +68,8 @@ export default async function Overview() {
         </section>
       )}
 
+      <PushCard publicKey={pushPublicKey()} canHide />
+
       <div className="grid gap-5 lg:grid-cols-[1.9fr_1fr]">
         <section className="card p-5" aria-labelledby="chart">
           <h2 id="chart" className="text-lg">Messages in the last 30 days</h2>
@@ -67,7 +86,7 @@ export default async function Overview() {
         </section>
       </div>
 
-      <section className="card mt-5 overflow-x-auto" aria-labelledby="forms">
+      <section className="card mt-5 overflow-x-auto" tabIndex={0} aria-labelledby="forms">
         <h2 id="forms" className="px-4 pt-4 text-lg">Forms</h2>
         <table className="table mt-1">
           <thead><tr><th>Name</th><th>Unread</th><th>Messages</th><th className="hidden sm:table-cell">Last message</th></tr></thead>

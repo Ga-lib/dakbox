@@ -1,10 +1,10 @@
 import "server-only";
 import { and, count, eq, gt, sql } from "drizzle-orm";
-import { db, type Tx } from "@/db";
+import { db, type Db, type Tx } from "@/db";
 import { form, invite, member, usage, user, workspace } from "@/db/schema";
 import { audit } from "./audit";
 import { newId, newSecret, sha256 } from "./ids";
-import { PLANS, usagePeriod } from "./plans";
+import { hardLimit, PLANS, usagePeriod, type Plan } from "./plans";
 
 export type Workspace = typeof workspace.$inferSelect;
 type Actor = { id: string; name: string };
@@ -101,13 +101,20 @@ export async function acceptInvite(token: string, actor: Actor) {
   });
 }
 
-/** Adds one message to this month's count unless the hard limit is reached. Returns the new count or null. */
-export async function countMessage(tx: Tx, workspaceId: string, max: number): Promise<number | null> {
-  const [row] = await tx.insert(usage).values({ workspaceId, period: usagePeriod(), count: 1 })
+/**
+ * Adds one message to this month's count and text size, unless that would pass a limit.
+ * Returns the new count, or null. Spam uses storage but does not count as a message.
+ */
+export async function countMessage(
+  tx: Db | Tx, workspaceId: string, message: { bytes: number; spam?: boolean }, plan: Plan,
+): Promise<number | null> {
+  const step = message.spam ? 0 : 1;
+  const [row] = await tx.insert(usage).values({ workspaceId, period: usagePeriod(), count: step, bytes: message.bytes })
     .onConflictDoUpdate({
       target: [usage.workspaceId, usage.period],
-      set: { count: sql`${usage.count} + 1` },
-      setWhere: sql`${usage.count} < ${max}`,
+      set: { count: sql`${usage.count} + ${step}::int`, bytes: sql`${usage.bytes} + ${message.bytes}::int` },
+      setWhere: sql`${usage.count} + ${step}::int <= ${hardLimit(plan)}::int
+        and ${usage.bytes} + ${message.bytes}::int <= ${plan.storageMb * 1024 * 1024}::int`,
     })
     .returning({ count: usage.count });
   return row?.count ?? null;

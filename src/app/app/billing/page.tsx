@@ -89,7 +89,7 @@ export default async function Billing({ searchParams }: PageProps<"/app/billing"
         </section>
       )}
 
-      <section className="card mt-5 overflow-x-auto" aria-labelledby="invoices">
+      <section className="card mt-5 overflow-x-auto" tabIndex={0} aria-labelledby="invoices">
         <h2 id="invoices" className="px-4 pt-4 text-lg">Invoices</h2>
         {invoices.length ? (
           <table className="table mt-1"><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead>

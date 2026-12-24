@@ -144,12 +144,25 @@ export const webhookDelivery = pgTable("webhook_delivery", {
   createdAt: createdAt(),
 }, (t) => [index("delivery_form_idx").on(t.formId, t.createdAt)]);
 
+// Devices that get a notification. The row belongs to a sign-in, so signing out ends it.
+export const pushDevice = pgTable("push_device", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  sessionId: text("session_id").notNull().references(() => session.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("push_device_user_idx").on(t.userId), index("push_device_session_idx").on(t.sessionId)]);
+
 /* ---------- Usage and billing ---------- */
 
 export const usage = pgTable("usage", {
   workspaceId: text("workspace_id").notNull().references(() => workspace.id, { onDelete: "cascade" }),
   period: text("period").notNull(), // YYYY-MM in UTC
   count: integer("count").notNull().default(0),
+  // Text stored this month, spam included. It stops one customer from filling the database.
+  bytes: bigint("bytes", { mode: "number" }).notNull().default(0),
 }, (t) => [primaryKey({ columns: [t.workspaceId, t.period] })]);
 
 export const subscription = pgTable("subscription", {

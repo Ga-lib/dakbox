@@ -10,11 +10,16 @@ import type { Workspace } from "./workspaces";
 
 export const WORKSPACE_COOKIE = "dakbox_workspace";
 
-export const getUser = cache(async () => {
+const getSession = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.suspendedAt) return null;
-  return session.user;
+  return session && !session.user.suspendedAt ? session : null;
 });
+
+export const getUser = async () => (await getSession())?.user ?? null;
+
+export async function requireSession() {
+  return (await getSession()) ?? redirect("/login");
+}
 
 export async function requireUser() {
   return (await getUser()) ?? redirect("/login");

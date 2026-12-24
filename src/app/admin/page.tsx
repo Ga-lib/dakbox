@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/app-link";
 import { BarChart } from "@/components/bar-chart";
 import { PageHead } from "@/components/ui";
 import { formatPrice, PLAN_LIST } from "@/lib/plans";

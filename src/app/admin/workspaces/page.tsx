@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/app-link";
 import { AdminSearch, readListQuery } from "@/components/admin-search";
 import { Badge, PageHead, Pager, When } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
@@ -16,7 +16,7 @@ export default async function AdminWorkspaces({ searchParams }: PageProps<"/admi
     <>
       <PageHead title="Workspaces">{query.near && <>Only those at 80% or more of their limit. <Link className="link" href="/admin/workspaces">Show all</Link></>}</PageHead>
       <AdminSearch search={search} label="Search by name or owner's email" />
-      <div className="card overflow-x-auto">
+      <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Workspaces">
         <table className="table"><thead><tr><th>Workspace</th><th>Plan</th><th>Messages this month</th><th>Joined</th></tr></thead>
           <tbody>{rows.map((row) => (
             <tr key={row.id}>

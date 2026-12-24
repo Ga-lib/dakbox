@@ -1,6 +1,8 @@
 import { changePassword, deleteAccount, updateName } from "@/app/actions/auth";
 import { ActionForm, Field, Submit } from "@/components/forms";
+import { PushCard } from "@/components/push-card";
 import { PageHead } from "@/components/ui";
+import { pushPublicKey } from "@/lib/push";
 import { requireUser } from "@/lib/session";
 
 export const metadata = { title: "Account" };
@@ -12,6 +14,7 @@ export default async function Account() {
     <>
       <PageHead title="Account">{isDemo ? "You are using a demo account." : user.email}</PageHead>
       <div className="grid max-w-xl gap-5">
+        <PushCard publicKey={pushPublicKey()} />
         <section className="card p-5"><h2 className="mb-4 text-lg">Your name</h2>
           <ActionForm action={updateName}>
             <Field label="Name" name="name" defaultValue={user.name} maxLength={80} autoComplete="name" required />

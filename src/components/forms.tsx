@@ -57,7 +57,7 @@ export function ActionForm({ action, children, className = "grid gap-4" }: Props
       {state?.ok && <p role="status" className="rounded-md bg-[#dcefe4] px-3 py-2 text-good">{state.ok}</p>}
       {state?.secret && (
         <div className="flex items-center gap-2 rounded-md border border-line bg-white p-2">
-          <code className="code min-w-0 flex-1 overflow-x-auto px-1 whitespace-nowrap">{state.secret}</code>
+          <code className="code min-w-0 flex-1 overflow-x-auto px-1 whitespace-nowrap" tabIndex={0}>{state.secret}</code>
           <CopyButton text={state.secret} />
         </div>
       )}

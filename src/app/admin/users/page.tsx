@@ -15,7 +15,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
     <>
       <PageHead title="Users">{canEdit ? "A suspended user is signed out everywhere and cannot sign in. Their forms keep working." : "In the demo you can look, but the suspend button is off."}</PageHead>
       <AdminSearch search={search} label="Search by name or email" />
-      <div className="card overflow-x-auto">
+      <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Users">
         <table className="table"><thead><tr><th>User</th><th>Status</th><th>Joined</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{rows.map((row) => (
             <tr key={row.id}>

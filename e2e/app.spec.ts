@@ -70,7 +70,7 @@ test("a new customer makes a form, reads, sorts and deletes messages", async ({ 
   await expect(page.getByText("Unread", { exact: true }).last()).toBeAttached();
   await page.getByRole("link", { name: "<b>Arif</b>" }).click();
   await expect(page.getByRole("definition").filter({ hasText: "Is this <script>" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Reply by email" })).toHaveAttribute("href", "mailto:arif@example.com");
+  await expect(page.getByRole("link", { name: "Reply by email" })).toHaveAttribute("href", /^mailto:arif@example.com\?subject=/);
 
   await page.goto(`/app/forms/${id}?show=new`);
   await expect(page.getByRole("heading", { name: "Nothing unread" })).toBeVisible();

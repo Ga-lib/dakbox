@@ -14,6 +14,8 @@ export default async function Privacy() {
         <p>We store your name, your email and a hash of your password. For each sign-in we also store the browser name and IP address, until the sign-in ends.</p>
         <h2>If you send a message through a form</h2>
         <p>We store what you typed, the time and the website it came from. The owner of that website can read it. Your IP address is used for a few minutes to stop floods and is not stored with the message.</p>
+        <h2>If you turn on notifications</h2>
+        <p>We store the address that your browser gives us for this device. Notifications are encrypted and travel through your browser maker&rsquo;s service, such as Google or Apple. Signing out deletes the address.</p>
         <h2>How long we keep it</h2>
         <p>Messages are deleted after 30 days on Free and after a year on Pro. On Business they stay until the owner deletes them. Demo inboxes are deleted after about a day.</p>
         <h2>Cookies</h2>

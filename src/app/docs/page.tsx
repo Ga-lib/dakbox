@@ -72,7 +72,7 @@ if (!response.ok) {
             <p>Create a key on the API keys page and send it with every request. The full description is in <a className="link" href="/api/v1/openapi.json">openapi.json</a>, which Postman and other tools can open.</p>
             <Code>{`curl "${appUrl}/api/v1/forms/YOUR_FORM_ID/messages?limit=10" \\
   -H "Authorization: Bearer dk_YOUR_KEY"`}</Code>
-            <div className="card mt-4 overflow-x-auto">
+            <div className="card mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="API endpoints">
               <table className="table"><thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead>
                 <tbody>{ENDPOINTS.map(([method, path, text]) => (
                   <tr key={method + path}><td className="code font-semibold">{method}</td><td className="code whitespace-nowrap">/api/v1{path}</td><td className="min-w-56">{text}</td></tr>
@@ -97,12 +97,12 @@ function isFromDakbox(rawBody, header, secret) {
           <Section id="limits" title="Limits and errors">
             <p>Every error has the same shape: a code for your program and a sentence for people.</p>
             <Code>{`{ "error": { "code": "rate_limited", "message": "Too many requests. Wait and try again." } }`}</Code>
-            <div className="card mt-4 overflow-x-auto">
+            <div className="card mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Limits by plan">
               <table className="table"><thead><tr><th>Plan</th><th>API calls a minute</th><th>Messages a month</th></tr></thead>
                 <tbody>{PLAN_LIST.map((plan) => <tr key={plan.id}><td>{plan.name}</td><td className="num">{plan.apiPerMinute}</td><td className="num">{plan.messages.toLocaleString("en")}</td></tr>)}</tbody>
               </table>
             </div>
-            <p>One visitor can send 10 messages a minute to a form. A message can have 50 fields and 64 KB. Files are not supported.</p>
+            <p>One visitor can send 10 messages a minute to a form. A message can have 50 fields and 64 KB. All text of one month together can be 1 MB on Free, 10 MB on Pro and 40 MB on Business. Files are not supported.</p>
           </Section>
         </div>
       </main>

@@ -1,7 +1,7 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { apiKey, workspace } from "@/db/schema";
+import { apiKey, user, workspace } from "@/db/schema";
 import { sha256 } from "./ids";
 import { hit } from "./limits";
 import { PLANS } from "./plans";
@@ -20,9 +20,11 @@ export function apiRoute<P>(handler: (ctx: { request: Request; workspace: Worksp
     try {
       const key = request.headers.get("authorization")?.match(/^Bearer (dk_[\w-]{20,60})$/)?.[1];
       if (!key) throw new ApiError(401, "missing_key", "Send your key as: Authorization: Bearer dk_...");
-      const [row] = await db.select({ workspace, keyId: apiKey.id }).from(apiKey)
-        .innerJoin(workspace, eq(workspace.id, apiKey.workspaceId)).where(eq(apiKey.hash, sha256(key)));
+      const [row] = await db.select({ workspace, keyId: apiKey.id, suspendedAt: user.suspendedAt }).from(apiKey)
+        .innerJoin(workspace, eq(workspace.id, apiKey.workspaceId))
+        .innerJoin(user, eq(user.id, workspace.ownerId)).where(eq(apiKey.hash, sha256(key)));
       if (!row) throw new ApiError(401, "invalid_key", "This API key does not exist or was deleted.");
+      if (row.suspendedAt) throw new ApiError(403, "account_suspended", "The owner of this workspace is suspended.");
 
       const limit = await hit(`api:${row.workspace.id}`, PLANS[row.workspace.plan].apiPerMinute, 60);
       headers["x-ratelimit-limit"] = String(limit.limit);

@@ -3,7 +3,7 @@ import { and, count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { form, submission, workspace } from "@/db/schema";
 import { newId } from "./ids";
-import { hardLimit, PLANS } from "./plans";
+import { PLANS } from "./plans";
 import { HONEYPOT, looksLikeSpam } from "./spam";
 import { countMessage } from "./workspaces";
 
@@ -104,16 +104,19 @@ export async function saveMessage(found: FoundForm, message: Awaited<ReturnType<
     origin: origin?.slice(0, 200) ?? null,
   };
 
+  const bytes = Buffer.byteLength(JSON.stringify(message.data));
+
   if (looksLikeSpam(message.data, message.honeypot)) {
     // Spam does not use up the monthly limit. Past the cap it is dropped, so it cannot fill the database.
     const [{ n }] = await db.select({ n: count() }).from(submission)
       .where(and(eq(submission.formId, found.form.id), eq(submission.status, "spam")));
-    if (n < MAX_SPAM_KEPT) await db.insert(submission).values({ ...base, status: "spam" });
+    const fits = n < MAX_SPAM_KEPT && (await countMessage(db, found.form.workspaceId, { bytes, spam: true }, plan)) !== null;
+    if (fits) await db.insert(submission).values({ ...base, status: "spam" });
     return { id: base.id, status: "spam" as const, held: false };
   }
 
   return db.transaction(async (tx) => {
-    const used = await countMessage(tx, found.form.workspaceId, hardLimit(plan));
+    const used = await countMessage(tx, found.form.workspaceId, { bytes }, plan);
     if (used === null) throw new IntakeError(429, "quota_exceeded", "This form has reached its monthly limit.");
     const held = used > plan.messages;
     await tx.insert(submission).values({ ...base, held });

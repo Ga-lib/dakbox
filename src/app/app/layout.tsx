@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/app-link";
 import { Shell } from "@/components/shell";
 import { getMemberships, requireWorkspace } from "@/lib/session";
 

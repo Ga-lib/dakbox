@@ -1,5 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { deleteForm, resendWebhook, updateForm, updateMessages } from "@/app/actions/workspace";
 import { ActionForm, CopyButton, Field, Submit } from "@/components/forms";
@@ -11,6 +11,7 @@ import { form as formTable, submission, webhookDelivery } from "@/db/schema";
 import { appUrl } from "@/lib/env";
 import { listMessages, type Message } from "@/lib/messages";
 import { PLANS } from "@/lib/plans";
+import { preview, replyLink, sender } from "@/lib/sender";
 import { requireWorkspace } from "@/lib/session";
 import type { Workspace } from "@/lib/workspaces";
 
@@ -19,14 +20,6 @@ export const metadata = { title: "Form" };
 type Form = typeof formTable.$inferSelect;
 const FOLDERS = [["", "Inbox"], ["new", "Unread"], ["spam", "Spam"]] as const;
 const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : "");
-
-/** The field that says who wrote, whatever the customer called it. */
-function sender(data: Record<string, string>) {
-  const key = ["name", "full_name", "fullname", "your-name", "company", "email", "phone"].find((k) => data[k]?.trim())
-    ?? Object.keys(data).find((k) => /name|mail/i.test(k) && data[k].trim());
-  return key ? data[key] : "No name";
-}
-const preview = (data: Record<string, string>) => data.message ?? Object.values(data).toSorted((a, b) => b.length - a.length)[0] ?? "";
 
 export default async function FormPage({ params, searchParams }: PageProps<"/app/forms/[id]">) {
   const { workspace } = await requireWorkspace();
@@ -124,8 +117,7 @@ async function Reader({ message, form, workspace, back }: { message: Message; fo
   }
   const deliveries = form.webhookUrl
     ? await db.select().from(webhookDelivery).where(eq(webhookDelivery.submissionId, message.id)).orderBy(desc(webhookDelivery.createdAt)).limit(5) : [];
-  const email = message.data.email?.trim();
-  const canReply = email && /^[^\s@<>?&]+@[^\s@<>?&]+$/.test(email);
+  const reply = replyLink(message.data, form.name);
   return (
     <div className="min-w-0">{backLink}
       {message.status === "new" && <MarkRead id={message.id} />}
@@ -135,7 +127,7 @@ async function Reader({ message, form, workspace, back }: { message: Message; fo
             <h2 className="text-xl break-words">{sender(message.data)}</h2>
             <p className="mt-1 text-sm text-soft"><When date={message.createdAt} time /> UTC{message.origin && <>, from {message.origin.replace(/^https?:\/\//, "")}</>}</p>
           </div>
-          {canReply && <a className="btn btn-main btn-small" href={`mailto:${email}`}>Reply by email</a>}
+          {reply && <a className="btn btn-main btn-small" href={reply}>Reply by email</a>}
         </header>
         <dl className="grid gap-4 p-5">
           {Object.entries(message.data).map(([key, value]) => (
@@ -186,7 +178,7 @@ function Setup({ form }: { form: Form }) {
       <section className="card min-w-0 p-5">
         <h2 className="text-lg">The form&rsquo;s link</h2>
         <div className="mt-3 flex items-center gap-2 rounded-md border border-line bg-white p-2">
-          <code className="code min-w-0 flex-1 overflow-x-auto px-1 whitespace-nowrap">{endpoint}</code><CopyButton text={endpoint} />
+          <code className="code min-w-0 flex-1 overflow-x-auto px-1 whitespace-nowrap" tabIndex={0}>{endpoint}</code><CopyButton text={endpoint} />
         </div>
         <div className="mt-7 flex items-center justify-between gap-3"><h2 className="text-lg">Ready-made form</h2><CopyButton text={snippet} label="Copy HTML" /></div>
         <pre className="code mt-3 overflow-x-auto rounded-lg bg-ink p-4 text-[#dfe7f3]" tabIndex={0}><code>{snippet}</code></pre>
@@ -219,7 +211,7 @@ function Settings({ form, workspace }: { form: Form; workspace: Workspace }) {
           <h2 className="text-lg">Signing secret</h2>
           <p className="mt-1 text-soft">Use it on your server to check that a webhook came from us.</p>
           <div className="mt-3 flex items-center gap-2 rounded-md border border-line bg-white p-2">
-            <code className="code min-w-0 flex-1 overflow-x-auto px-1 whitespace-nowrap">{form.webhookSecret}</code><CopyButton text={form.webhookSecret} />
+            <code className="code min-w-0 flex-1 overflow-x-auto px-1 whitespace-nowrap" tabIndex={0}>{form.webhookSecret}</code><CopyButton text={form.webhookSecret} />
           </div>
         </section>
       )}

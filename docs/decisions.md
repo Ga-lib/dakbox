@@ -15,3 +15,7 @@
 **Suspending a user does not stop their forms.** Visitors of their website did nothing wrong, and the messages are there if the account is restored.
 
 **CSP allows inline scripts.** Next.js needs them unless every page is rendered with a nonce. All output is escaped by React, and scripts, styles and connections from other sites are blocked.
+
+**A monthly text limit next to the message limit.** Upgrades are free in test mode, so message counts alone would let one person fill a small database. The text limit counts spam too.
+
+**Suspending a user stops their API keys.** It also ends their sign-ins and notifications.

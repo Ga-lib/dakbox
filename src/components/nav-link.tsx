@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./app-link";
 import { usePathname } from "next/navigation";
 
 export function NavLink({ href, label, exact }: { href: string; label: string; exact?: boolean }) {

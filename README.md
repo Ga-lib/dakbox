@@ -28,6 +28,7 @@ It is a complete SaaS product: accounts and teams, plans and payments, usage lim
 | --- | --- |
 | Accounts and teams | Email sign-in, workspaces, owner and member roles, one-time invite links, seats per plan |
 | Forms | HTML or JSON posts, spam folder, search, CSV export, allowed website, own thank-you page |
+| Notifications | A free notification on your phone or computer for each new message, without an app store or email service |
 | Plans | Free, Pro ($9) and Business ($29); upgrades pay only the difference, downgrades wait for the renewal |
 | Usage limits | Messages, forms, seats and API calls. Messages over the limit are held, not lost |
 | Payments | A built-in test provider, and a Stripe adapter that turns on with two settings |
@@ -55,6 +56,7 @@ The count goes up in one SQL statement that also checks the limit, so 20 message
 
 - **One function changes plans.** Payment events from any provider become one shape and go through [`applyBillingEvent`](src/lib/billing/core.ts). Repeated events do nothing and late events cannot undo newer ones.
 - **Webhooks cannot reach private networks.** The address is checked at the moment of connecting, not only when it is saved, so a later DNS change does not help an attacker. See [`webhooks.ts`](src/lib/webhooks.ts).
+- **Notifications need no extra account.** They use the browser's own Web Push. The signing key comes from `AUTH_SECRET`, only the real push services are ever called, and signing out ends them. See [`push.ts`](src/lib/push.ts).
 - **Every query is tied to the workspace.** Tests try to read and delete another customer's data through the API and the app.
 - **No setup for development.** Without a `DATABASE_URL` the app starts PostgreSQL inside the Node process (PGlite). CI runs the same tests on PostgreSQL 17 as well.
 
@@ -72,7 +74,7 @@ npm run dev          # http://localhost:3000
 npm test             # rules, billing, limits, access
 npm run build
 npx playwright install chromium
-npm run e2e          # the whole product in a browser, desktop and phone size
+npm run e2e          # the whole product and an accessibility check, desktop and phone size
 ```
 
 ## Settings
@@ -90,6 +92,7 @@ npm run e2e          # the whole product in a browser, desktop and phone size
 
 - Payments on the live site are in test mode. The Stripe adapter is tested with signed sample events, not with a live Stripe account.
 - Without the email settings, addresses are not verified and a forgotten password cannot be reset.
+- On an iPhone, notifications work only after adding Dakbox to the Home Screen. That is an Apple rule.
 - Files cannot be sent through a form.
 - On the free server, a message that arrives while it sleeps waits for the start, about a minute.
 
