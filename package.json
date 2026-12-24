@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "bash scripts/start.sh",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate"
