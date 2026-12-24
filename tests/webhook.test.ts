@@ -21,7 +21,8 @@ it("signs the time together with the body", () => {
 });
 
 // These two need the open internet, so they only run in CI.
-describe.runIf(process.env.NETWORK_TESTS === "1")("over the network", () => {
+// The retry covers short network problems on the test machine.
+describe.runIf(process.env.NETWORK_TESTS === "1")("over the network", { retry: 2 }, () => {
   it("reaches a public server, tries three times and records the answer", async () => {
     const result = await deliver("https://api.github.com/this-page-does-not-exist");
     expect(result).toMatchObject({ status: "failed", attempts: 3 });
